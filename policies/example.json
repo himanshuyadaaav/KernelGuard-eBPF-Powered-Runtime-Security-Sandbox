@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "network": {
+    "default": "deny",
+    "allow": ["127.0.0.0/8", "::1/128", "10.0.0.0/8"],
+    "ports": [53, 80, 443, 8000]
+  },
+  "files": {
+    "default": "deny",
+    "allow": ["/tmp/kg_demo/work/", "/var/tmp/"],
+    "deny": ["/etc/", "/root/", "/home/"]
+  },
+  "exec": {
+    "default": "allow",
+    "deny": ["/bin/sh", "/bin/bash", "/usr/bin/sh", "/usr/bin/bash", "/usr/bin/curl", "/usr/bin/wget"]
+  },
+  "relative_paths": "deny",
+  "block_io_uring": true
+}

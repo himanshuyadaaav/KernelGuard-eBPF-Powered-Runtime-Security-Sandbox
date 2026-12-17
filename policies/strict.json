@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "network": {"default": "deny"},
+  "files":   {"default": "deny", "allow": ["/tmp/kg_demo/work/"]},
+  "exec":    {"default": "deny"},
+  "block_io_uring": true
+}

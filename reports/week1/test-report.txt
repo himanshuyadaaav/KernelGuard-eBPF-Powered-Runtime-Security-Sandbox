@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.0.2, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /mnt/c/Users/hp/Desktop/KernelGuard
+configfile: pyproject.toml
+testpaths: tests
+plugins: typeguard-4.4.4
+collecting ... collected 44 items
+
+tests/test_bpf_source.py::test_ops_in_sync PASSED                        [  2%]
+tests/test_bpf_source.py::test_reasons_in_sync PASSED                    [  4%]
+tests/test_bpf_source.py::test_cfg_in_sync PASSED                        [  6%]
+tests/test_bpf_source.py::test_every_hook_has_python_counterpart PASSED  [  9%]
+tests/test_bpf_source.py::test_all_maps_used_by_controller_exist PASSED  [ 11%]
+tests/test_bpf_source.py::test_path_key_size_matches_policy_limit PASSED [ 13%]
+tests/test_cgroup.py::test_available PASSED                              [ 15%]
+tests/test_cgroup.py::test_create_add_cleanup PASSED                     [ 18%]
+tests/test_cgroup.py::test_remove_stale PASSED                           [ 20%]
+tests/test_cli.py::test_example_from_assignment_option_after_target PASSED [ 22%]
+tests/test_cli.py::test_flags_layer_on_policy_file PASSED                [ 25%]
+tests/test_cli.py::test_allow_net_implies_default_deny_with_ports PASSED [ 27%]
+tests/test_cli.py::test_bad_flag_values_rejected PASSED                  [ 29%]
+tests/test_cli.py::test_script_args_split_on_double_dash PASSED          [ 31%]
+tests/test_cli.py::test_resolve_command PASSED                           [ 34%]
+tests/test_cli.py::test_refuses_root_without_user PASSED                 [ 36%]
+tests/test_cli.py::test_unknown_command PASSED                           [ 38%]
+tests/test_events.py::test_decode_ipv4_connect PASSED                    [ 40%]
+tests/test_events.py::test_decode_ipv6_and_mapped PASSED                 [ 43%]
+tests/test_events.py::test_decode_file_and_states PASSED                 [ 45%]
+tests/test_events.py::test_format_and_json PASSED                        [ 47%]
+tests/test_policy.py::test_defaults_allow_everything PASSED              [ 50%]
+tests/test_policy.py::test_full_policy_roundtrip PASSED                  [ 52%]
+tests/test_policy.py::test_rejects_invalid[bad0] PASSED                  [ 54%]
+tests/test_policy.py::test_rejects_invalid[bad1] PASSED                  [ 56%]
+tests/test_policy.py::test_rejects_invalid[bad2] PASSED                  [ 59%]
+tests/test_policy.py::test_rejects_invalid[bad3] PASSED                  [ 61%]
+tests/test_policy.py::test_rejects_invalid[bad4] PASSED                  [ 63%]
+tests/test_policy.py::test_rejects_invalid[bad5] PASSED                  [ 65%]
+tests/test_policy.py::test_rejects_invalid[bad6] PASSED                  [ 68%]
+tests/test_policy.py::test_rejects_invalid[bad7] PASSED                  [ 70%]
+tests/test_policy.py::test_rejects_invalid[bad8] PASSED                  [ 72%]
+tests/test_policy.py::test_rejects_invalid[bad9] PASSED                  [ 75%]
+tests/test_policy.py::test_v4_mapped_network_normalised PASSED           [ 77%]
+tests/test_policy.py::test_path_rule_entries PASSED                      [ 79%]
+tests/test_policy.py::test_blocks_all_semantics PASSED                   [ 81%]
+tests/test_policy.py::test_relative_override PASSED                      [ 84%]
+tests/test_policy.py::test_load_errors PASSED                            [ 86%]
+tests/test_policy.py::test_shipped_policies_valid PASSED                 [ 88%]
+tests/test_week1_ebpf.py::test_execve_hooks_are_registered_and_execve_is_essential PASSED [ 90%]
+tests/test_week1_ebpf.py::test_controller_attaches_execve_and_execveat_hooks PASSED [ 93%]
+tests/test_week1_ebpf.py::test_execve_hook_failure_fails_closed_in_enforce_mode PASSED [ 95%]
+tests/test_week1_ebpf.py::test_perf_event_stream_decodes_execve_event_and_calls_handler PASSED [ 97%]
+tests/test_week1_ebpf.py::test_perf_buffer_lost_event_counter_accumulates PASSED [100%]
+
+============================== 44 passed in 0.36s ==============================

@@ -1,0 +1,3 @@
+{"ts": 1797505466.8720412, "pid": 3103, "tgid": 3103, "comm": "python3", "op": 12, "blocked": false, "reason": 4, "target": "/usr/bin/python3.14", "category": "exec", "syscall": "execve", "state": "WOULD-BLOCK", "reason_text": "default-deny"}
+{"ts": 1797505466.889443, "pid": 3104, "tgid": 3104, "comm": "python3.14", "op": 12, "blocked": false, "reason": 4, "target": "/tmp/kg_execveat_probe", "category": "exec", "syscall": "execve", "state": "WOULD-BLOCK", "reason_text": "default-deny"}
+{"ts": 1797505466.8900933, "pid": 3104, "tgid": 3104, "comm": "kg_execveat_pro", "op": 13, "blocked": false, "reason": 4, "target": "/usr/bin/id", "category": "exec", "syscall": "execveat", "state": "WOULD-BLOCK", "reason_text": "default-deny"}

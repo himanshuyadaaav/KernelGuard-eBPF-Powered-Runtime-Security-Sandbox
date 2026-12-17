@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kernelguard"
+version = "0.1.0"
+description = "eBPF-powered runtime security sandbox for untrusted Python code"
+requires-python = ">=3.10"
+dependencies = []            # bcc comes from your distro: apt install python3-bpfcc
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+kernelguard = "kernelguard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["kernelguard*"]
+
+[tool.setuptools.package-data]
+kernelguard = ["bpf/*.c"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

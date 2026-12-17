@@ -1,0 +1,8 @@
+ ✔ OS                         Linux
+ ✔ kernel                     6.18.58.1-microsoft-standard-WSL2 (>=5.8 recommended, >=5.5 required)
+ ✔ root                       euid=0
+ ✔ bcc                        python module importable
+ ✖ BPF_KPROBE_OVERRIDE        disabled: only --monitor mode will work
+ ✖ FUNCTION_ERROR_INJECTION   n
+ ✔ cgroup v2                  mounted
+ ✔ lockdown                   not present
