@@ -38,3 +38,34 @@ def test_format_and_json():
     import json
     j = json.loads(ev.to_json())
     assert j["syscall"] == "connect" and j["state"] == "BLOCKED"
+
+
+def test_jsonl_logger_writes_valid_json_lines(tmp_path):
+    import json
+
+    log_file = tmp_path / "events.jsonl"
+
+    event = E.Event(
+        ts=1.0,
+        pid=123,
+        tgid=123,
+        comm="python3",
+        op=E.OP["OP_EXECVE"],
+        blocked=False,
+        reason=3,
+        target="/usr/bin/curl",
+    )
+
+    logger = E.JsonlLogger(str(log_file))
+    try:
+        logger.write(event)
+    finally:
+        logger.close()
+
+    records = log_file.read_text().splitlines()
+
+    assert len(records) == 1
+
+    payload = json.loads(records[0])
+    assert payload["pid"] == 123
+    assert payload["state"] == "WOULD-BLOCK"
