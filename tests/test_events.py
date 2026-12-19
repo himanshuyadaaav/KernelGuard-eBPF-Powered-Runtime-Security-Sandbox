@@ -69,3 +69,48 @@ def test_jsonl_logger_writes_valid_json_lines(tmp_path):
     payload = json.loads(records[0])
     assert payload["pid"] == 123
     assert payload["state"] == "WOULD-BLOCK"
+
+
+def test_jsonl_logger_appends_records_across_sessions(tmp_path):
+    import json
+
+    log_file = tmp_path / "events.jsonl"
+
+    events = [
+        E.Event(
+            ts=1.0,
+            pid=101,
+            tgid=101,
+            comm="python3",
+            op=E.OP["OP_EXECVE"],
+            blocked=False,
+            reason=3,
+            target="/usr/bin/curl",
+        ),
+        E.Event(
+            ts=2.0,
+            pid=202,
+            tgid=202,
+            comm="python3",
+            op=E.OP["OP_CONNECT"],
+            blocked=False,
+            reason=4,
+            target="1.2.3.4:443",
+        ),
+    ]
+
+    for event in events:
+        logger = E.JsonlLogger(str(log_file))
+        try:
+            logger.write(event)
+        finally:
+            logger.close()
+
+    records = [
+        json.loads(line)
+        for line in log_file.read_text().splitlines()
+    ]
+
+    assert len(records) == 2
+    assert [record["pid"] for record in records] == [101, 202]
+    assert all(record["state"] == "WOULD-BLOCK" for record in records)
