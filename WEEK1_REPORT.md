@@ -28,6 +28,9 @@ Week 1 Focus: Architecture Understanding, eBPF Integration and Runtime Monitorin
 - Tested live execveat event monitoring.
 - Verified event decoding and JSONL logging.
 - Added Week 1 regression tests and architecture documentation.
+- Added JSONL audit logging regression tests.
+- Verified JSON serialization of audit events.
+- Tested appending multiple events across separate logger sessions.
 
 ## 4. Automated Testing
 
@@ -37,7 +40,7 @@ Command:
 
 Result:
 
-**44 tests passed in 0.36 seconds.**
+**46 tests passed in 0.54 seconds.**
 
 All automated tests passed successfully.
 
@@ -92,6 +95,6 @@ Consequently, enforcement mode could not be validated in this WSL environment. M
 
 ## 8. Conclusion
 
-Week 1 successfully established the KernelGuard development environment, verified BCC integration, passed all 44 automated tests, and demonstrated live Linux kernel event monitoring for both execve and execveat.
+Week 1 successfully established the KernelGuard development environment, verified BCC integration, passed all 46 automated tests, and demonstrated live Linux kernel event monitoring for both execve and execveat.
 
 The next development phase will build upon this verified monitoring foundation.
