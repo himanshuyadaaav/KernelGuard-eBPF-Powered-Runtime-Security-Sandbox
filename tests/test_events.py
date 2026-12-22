@@ -114,3 +114,30 @@ def test_jsonl_logger_appends_records_across_sessions(tmp_path):
     assert len(records) == 2
     assert [record["pid"] for record in records] == [101, 202]
     assert all(record["state"] == "WOULD-BLOCK" for record in records)
+
+
+def test_jsonl_logger_context_manager_closes_file(tmp_path):
+    import json
+
+    log_file = tmp_path / "context-events.jsonl"
+
+    event = E.Event(
+        ts=3.0,
+        pid=303,
+        tgid=303,
+        comm="python3",
+        op=E.OP["OP_EXECVE"],
+        blocked=False,
+        reason=0,
+        target="/usr/bin/python3",
+    )
+
+    with E.JsonlLogger(str(log_file)) as logger:
+        logger.write(event)
+
+    assert logger._f.closed
+
+    payload = json.loads(log_file.read_text())
+    assert payload["pid"] == 303
+    assert payload["target"] == "/usr/bin/python3"
+    assert payload["state"] == "allowed"

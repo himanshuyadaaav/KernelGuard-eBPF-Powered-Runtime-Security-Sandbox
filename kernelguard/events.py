@@ -125,6 +125,13 @@ class JsonlLogger:
     def close(self) -> None:
         self._f.close()
 
+    def __enter__(self) -> "JsonlLogger":
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback) -> bool:
+        self.close()
+        return False
+
 
 def boot_offset() -> float:
     """Convert CLOCK_MONOTONIC ns (bpf_ktime_get_ns) to wall-clock seconds."""
