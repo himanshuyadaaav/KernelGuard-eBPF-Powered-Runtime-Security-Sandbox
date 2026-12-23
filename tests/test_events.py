@@ -141,3 +141,36 @@ def test_jsonl_logger_context_manager_closes_file(tmp_path):
     assert payload["pid"] == 303
     assert payload["target"] == "/usr/bin/python3"
     assert payload["state"] == "allowed"
+
+
+def test_jsonl_logger_closes_file_when_exception_occurs(tmp_path):
+    import json
+    import pytest
+
+    log_file = tmp_path / "error-events.jsonl"
+
+    event = E.Event(
+        ts=4.0,
+        pid=404,
+        tgid=404,
+        comm="python3",
+        op=E.OP["OP_EXECVE"],
+        blocked=False,
+        reason=0,
+        target="/usr/bin/python3",
+    )
+
+    logger = None
+
+    with pytest.raises(RuntimeError, match="simulated processing failure"):
+        with E.JsonlLogger(str(log_file)) as active_logger:
+            logger = active_logger
+            active_logger.write(event)
+            raise RuntimeError("simulated processing failure")
+
+    assert logger is not None
+    assert logger._f.closed
+
+    payload = json.loads(log_file.read_text())
+    assert payload["pid"] == 404
+    assert payload["state"] == "allowed"
