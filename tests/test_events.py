@@ -174,3 +174,33 @@ def test_jsonl_logger_closes_file_when_exception_occurs(tmp_path):
     payload = json.loads(log_file.read_text())
     assert payload["pid"] == 404
     assert payload["state"] == "allowed"
+
+
+def test_jsonl_logger_preserves_special_characters(tmp_path):
+    import json
+
+    log_file = tmp_path / "special-events.jsonl"
+
+    event = E.Event(
+        ts=5.0,
+        pid=505,
+        tgid=505,
+        comm="python\nworker",
+        op=E.OP["OP_OPEN"],
+        blocked=False,
+        reason=0,
+        target='/tmp/报告 "draft".txt',
+    )
+
+    with E.JsonlLogger(str(log_file)) as logger:
+        logger.write(event)
+
+    lines = log_file.read_text(encoding="utf-8").splitlines()
+
+    assert len(lines) == 1
+
+    payload = json.loads(lines[0])
+
+    assert payload["comm"] == "python\nworker"
+    assert payload["target"] == '/tmp/报告 "draft".txt'
+    assert payload["state"] == "allowed"
