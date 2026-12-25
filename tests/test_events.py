@@ -204,3 +204,25 @@ def test_jsonl_logger_preserves_special_characters(tmp_path):
     assert payload["comm"] == "python\nworker"
     assert payload["target"] == '/tmp/报告 "draft".txt'
     assert payload["state"] == "allowed"
+
+
+def test_event_json_serialization_preserves_unicode_characters():
+    import json
+
+    event = E.Event(
+        ts=6.0,
+        pid=606,
+        tgid=606,
+        comm="worker",
+        op=E.OP["OP_OPEN"],
+        blocked=False,
+        reason=0,
+        target="/tmp/रिपोर्ट.txt",
+    )
+
+    serialized = event.to_json()
+
+    assert "रिपोर्ट" in serialized
+
+    payload = json.loads(serialized)
+    assert payload["target"] == "/tmp/रिपोर्ट.txt"
