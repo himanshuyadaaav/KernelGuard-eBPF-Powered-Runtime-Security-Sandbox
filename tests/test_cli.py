@@ -59,3 +59,75 @@ def test_refuses_root_without_user(monkeypatch):
 
 def test_unknown_command(capsys):
     assert cli.main(["bogus"]) == 2
+
+
+def test_cli_uses_context_manager_for_jsonl_logging(tmp_path, monkeypatch):
+    import json
+    import sys
+    import types
+
+    from kernelguard.events import Event, OP
+
+    target = tmp_path / "target.py"
+    target.write_text("print('hello')")
+
+    log_file = tmp_path / "events.jsonl"
+
+    class TrackingLogger(cli.JsonlLogger):
+        instance = None
+
+        def __init__(self, path):
+            super().__init__(path)
+            TrackingLogger.instance = self
+
+    class FakeGuard:
+        def __init__(self, policy, **kwargs):
+            self.on_event = kwargs["on_event"]
+
+        def load(self):
+            pass
+
+        def run(self, cmd, uid, gid):
+            self.on_event(Event(
+                ts=1.0,
+                pid=123,
+                tgid=123,
+                comm="python3",
+                op=OP["OP_EXECVE"],
+                blocked=False,
+                reason=0,
+                target="/usr/bin/python3"
+            ))
+            return 0
+
+        def cleanup(self):
+            pass
+
+    controller = types.ModuleType("kernelguard.controller")
+    controller.Guard = FakeGuard
+    controller.GuardError = RuntimeError
+
+    monkeypatch.setitem(sys.modules, "kernelguard.controller", controller)
+    monkeypatch.setattr(cli, "JsonlLogger", TrackingLogger)
+    monkeypatch.setattr(
+        cli, "resolve_user",
+        lambda args: (None, None, "test-user")
+    )
+
+    result = cli.cmd_run(
+        [
+            str(target),
+            "--monitor",
+            "--quiet",
+            "--log",
+            str(log_file)
+        ],
+        []
+    )
+
+    assert result == 0
+    assert TrackingLogger.instance._f.closed
+
+    payload = json.loads(log_file.read_text(encoding="utf-8"))
+    assert payload["pid"] == 123
+    assert payload["state"] == "allowed"

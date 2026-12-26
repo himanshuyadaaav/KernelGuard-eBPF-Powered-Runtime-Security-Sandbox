@@ -8,7 +8,7 @@
 Everything after a bare `--` is passed to the target unchanged.
 """
 from __future__ import annotations
-
+from contextlib import nullcontext
 import argparse
 import os
 import pwd
@@ -138,36 +138,57 @@ def cmd_run(argv: list[str], script_args: list[str]) -> int:
 
     color = use_color()
     stats = {"blocked": 0, "violations": 0, "events": 0}
-    logger = JsonlLogger(args.log) if args.log else None
 
-    def on_event(ev: Event) -> None:
-        stats["events"] += 1
-        if ev.violation:
-            stats["violations"] += 1
-        if ev.blocked:
-            stats["blocked"] += 1
-        if logger:
-            logger.write(ev)
-        if not args.quiet and (ev.violation or args.verbose):
-            print(format_alert(ev, color), file=sys.stderr, flush=True)
+    logger_context = JsonlLogger(args.log) if args.log else nullcontext(None)
 
-    guard = Guard(policy, enforce=not args.monitor, use_cgroup=not args.no_cgroup,
-                  trace_writes=args.trace_writes, on_event=on_event)
-    try:
-        guard.load()
-        if not args.quiet:
-            print(f"[KernelGuard] mode={mode} scope={'cgroup' if guard.sandbox else 'pid-tree'} "
-                  f"user={uname} hooks={len(guard.attached)}"
-                  + (f" (unavailable here: {', '.join(guard.missing)})" if guard.missing else ""),
-                  file=sys.stderr)
-        rc = guard.run(cmd, uid, gid)
-    except GuardError as e:
-        print(f"kernelguard: {e}", file=sys.stderr)
-        return 3
-    finally:
-        guard.cleanup()                                 # always detach hooks + remove cgroup
-        if logger:
-            logger.close()
+    with logger_context as logger:
+
+        def on_event(ev: Event) -> None:
+            stats["events"] += 1
+
+            if ev.violation:
+                stats["violations"] += 1
+
+            if ev.blocked:
+                stats["blocked"] += 1
+
+            if logger:
+                logger.write(ev)
+
+            if not args.quiet and (ev.violation or args.verbose):
+                print(format_alert(ev, color), file=sys.stderr, flush=True)
+
+        guard = Guard(
+            policy,
+            enforce=not args.monitor,
+            use_cgroup=not args.no_cgroup,
+            trace_writes=args.trace_writes,
+            on_event=on_event
+        )
+
+        try:
+            guard.load()
+
+            if not args.quiet:
+                print(
+                    f"[KernelGuard] mode={mode} "
+                    f"scope={'cgroup' if guard.sandbox else 'pid-tree'} "
+                    f"user={uname} hooks={len(guard.attached)}"
+                    + (
+                        f" (unavailable here: {', '.join(guard.missing)})"
+                        if guard.missing else ""
+                    ),
+                    file=sys.stderr
+                )
+
+            rc = guard.run(cmd, uid, gid)
+
+        except GuardError as e:
+            print(f"kernelguard: {e}", file=sys.stderr)
+            return 3
+
+        finally:
+            guard.cleanup()
 
     if not args.quiet:
         lost = f", {guard.lost} events lost" if guard.lost else ""
